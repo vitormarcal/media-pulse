@@ -19,6 +19,7 @@ data class MagazineIssueRequest(
     val totalPages: Int? = null,
     val read: MagazineReadRequest? = null,
     val removeCover: Boolean = false,
+    val conditionNotes: String? = null,
 )
 
 data class MagazineReadRequest(
@@ -39,6 +40,7 @@ data class MagazineIssueDto(
     val coverUrl: String?,
     val activityDate: LocalDate,
     val latestRead: MagazineReadDto?,
+    val conditionNotes: String? = null,
 )
 
 data class MagazineDetailsDto(

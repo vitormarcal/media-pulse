@@ -11,7 +11,7 @@ Media Pulse centraliza o arquivo pessoal de consumo, descobertas culturais e ati
 - games
 - treinos (corrida, corda e academia)
 
-O backend agrega dados de provedores externos, persiste uma visão canônica local e expõe APIs HTTP principalmente read-only para exploração, resumos e páginas de detalhe. Revistas têm registro manual, progresso, releituras e comentários em `/magazines`. Artes visuais têm obras, artistas, experiências, galeria local e listas pessoais em `/artworks`. Treinos têm registro manual com foto opcional e histórico visual em `/workouts`.
+O backend agrega dados de provedores externos, persiste uma visão canônica local e expõe APIs HTTP principalmente read-only para exploração, resumos e páginas de detalhe. Revistas têm registro manual, progresso, releituras e comentários em `/magazines`, além de um campo público opcional “Estado da edição” para páginas faltantes, qualidade do scan e outras informações do exemplar. Artes visuais têm obras, artistas, experiências, galeria local e listas pessoais em `/artworks`. Treinos têm registro manual com foto opcional e histórico visual em `/workouts`.
 
 ## Estrutura do repositório
 

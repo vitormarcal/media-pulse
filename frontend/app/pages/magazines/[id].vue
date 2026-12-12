@@ -103,6 +103,10 @@
       <section class="mag-panel mag-about">
         <h2>Sobre o número</h2>
         <p v-if="feedback && feedbackTarget === 'about'" class="mag-feedback" role="status">{{ feedback }}</p>
+        <div v-if="data.issue.conditionNotes" class="mag-condition">
+          <h3>Estado da edição</h3>
+          <p>{{ data.issue.conditionNotes }}</p>
+        </div>
         <p v-if="data.issue.totalPages">{{ data.issue.totalPages }} páginas</p>
         <p v-if="data.issue.publication.issn" class="mag-muted">ISSN {{ data.issue.publication.issn }}</p>
         <NuxtLink :to="`/magazines/publications/${data.issue.publication.id}`"

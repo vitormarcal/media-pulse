@@ -152,6 +152,7 @@ class MagazineService(
                         coverDate = normalized.coverDate,
                         identityKey = normalized.identityKey,
                         totalPages = normalized.totalPages,
+                        conditionNotes = normalized.conditionNotes,
                         coverUrl = replacement,
                     )
                 issues.saveAndFlush(updated)
@@ -365,6 +366,7 @@ class MagazineService(
             coverDate = date,
             identityKey = key,
             totalPages = request.totalPages,
+            conditionNotes = request.conditionNotes?.trim()?.ifBlank { null },
         )
     }
 
@@ -433,6 +435,7 @@ class MagazineService(
         issue.coverUrl,
         issue.activityDate,
         read?.toDto(),
+        issue.conditionNotes,
     )
 
     private fun latestRead(journeys: List<MagazineRead>): MagazineRead? =

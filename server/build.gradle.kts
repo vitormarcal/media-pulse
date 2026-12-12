@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "dev.marcal.mediapulse.server"
-version = "1.46.1"
+version = "1.47.0"
 
 java {
     toolchain {

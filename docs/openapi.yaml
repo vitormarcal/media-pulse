@@ -8448,6 +8448,10 @@ components:
           type: string
           nullable: true
           pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        conditionNotes:
+          type: string
+          nullable: true
+          description: Public plain-text notes about the condition of this issue. Blank or omitted on PUT clears the notes.
         totalPages:
           type: integer
           nullable: true
@@ -8475,6 +8479,10 @@ components:
         coverDate:
           type: string
           nullable: true
+        conditionNotes:
+          type: string
+          nullable: true
+          description: Public plain-text notes about the condition of this issue. Blank or omitted on PUT clears the notes.
         totalPages:
           type: integer
           nullable: true

@@ -33,6 +33,7 @@ data class MagazineIssue(
     @Column(name = "cover_date") val coverDate: String? = null,
     @Column(name = "identity_key") val identityKey: String,
     @Column(name = "total_pages") val totalPages: Int? = null,
+    @Column(name = "condition_notes", columnDefinition = "text") val conditionNotes: String? = null,
     @Column(name = "cover_url") val coverUrl: String? = null,
     @Column(name = "activity_date") val activityDate: LocalDate = LocalDate.now(),
 )

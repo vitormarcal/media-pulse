@@ -31,6 +31,40 @@ class MagazinesControllerTest {
         )
 
     @Test
+    fun `condition notes bind through multipart and are available in public details`() {
+        val notes = "Página 5 ausente.\nScan ruim."
+        val response = result.copy(issue = result.issue.copy(conditionNotes = notes))
+        every { service.create(any(), any()) } returns response
+        every { service.updateIssue(7, any(), any()) } returns response
+        every { service.details(7) } returns response
+        val payload =
+            MockMultipartFile(
+                "issue",
+                "",
+                "application/json",
+                """{"publicationId":1,"number":"100","conditionNotes":"Página 5 ausente.\nScan ruim.","read":{"status":"WANT_TO_READ"}}"""
+                    .toByteArray(),
+            )
+        mvc
+            .perform(multipart("/api/magazines").file(payload))
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.issue.conditionNotes").value(notes))
+        verify { service.create(match { it.conditionNotes == notes }, null) }
+        mvc
+            .perform(
+                multipart("/api/magazines/7").file(payload).with {
+                    it.method = "PUT"
+                    it
+                },
+            ).andExpect(status().isOk)
+        verify { service.updateIssue(7, match { it.conditionNotes == notes }, null) }
+        mvc
+            .perform(get("/api/magazines/7"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.issue.conditionNotes").value(notes))
+    }
+
+    @Test
     fun `cover retry accepts only the cover and exposes partial success`() {
         every { service.updateCover(7, any()) } returns result.copy(coverUploadError = "Tente novamente.")
         mvc

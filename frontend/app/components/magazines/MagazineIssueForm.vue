@@ -25,6 +25,19 @@
           /></label>
           <MagazineMonthField v-model="coverDate" :required="!number.trim()" />
         </div>
+        <div class="mag-field">
+          <label for="magazine-condition-notes">Estado da edição</label>
+          <textarea
+            id="magazine-condition-notes"
+            v-model="conditionNotes"
+            aria-describedby="magazine-condition-notes-help"
+            rows="4"
+            placeholder="Ex.: faltam as páginas 5, 10 e 12; digitalização com baixa qualidade."
+          />
+          <span id="magazine-condition-notes-help" class="mag-muted"
+            >Informações sobre o exemplar, visíveis para todos.</span
+          >
+        </div>
         <MagazineReadFields
           v-if="!issue"
           v-model="read"
@@ -74,6 +87,7 @@ const name = ref('')
 const issn = ref('')
 const number = ref(props.issue?.number || '')
 const coverDate = ref(props.issue?.coverDate || '')
+const conditionNotes = ref(props.issue?.conditionNotes || '')
 const totalPages = ref<number | ''>(props.issue?.totalPages || '')
 const cover = shallowRef<File | null>(null)
 const objectUrl = ref<string | null>(null)
@@ -129,6 +143,7 @@ async function save() {
             publication: publicationId.value ? null : { name: name.value, issn: issn.value || null },
             number: number.value || null,
             coverDate: coverDate.value || null,
+            conditionNotes: conditionNotes.value.trim() || null,
             totalPages: typeof totalPages.value === 'number' ? totalPages.value : null,
             read: props.issue ? null : readPayload(read.value),
             removeCover: removeCover.value,

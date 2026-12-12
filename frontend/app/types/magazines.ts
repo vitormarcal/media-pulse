@@ -26,6 +26,7 @@ export interface MagazineIssue {
   publication: MagazinePublication
   number: string | null
   coverDate: string | null
+  conditionNotes: string | null
   totalPages: number | null
   coverUrl: string | null
   activityDate: string

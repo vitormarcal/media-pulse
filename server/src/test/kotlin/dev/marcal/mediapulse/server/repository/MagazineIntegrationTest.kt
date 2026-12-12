@@ -111,6 +111,44 @@ class MagazineIntegrationTest {
     }
 
     @Test
+    fun `condition notes persist independently of comments and rereads and can be cleared`() {
+        val request =
+            MagazineIssueRequest(
+                publication = MagazinePublicationRequest("Arquivo"),
+                number = "1",
+                conditionNotes = "  Faltam páginas 5 e 10.\nScan ruim.  ",
+                read = MagazineReadRequest(MagazineReadStatus.READ, finishedAt = day),
+            )
+        val created = service.create(request, null)
+        val id = created.issue.id
+        val notes = "Faltam páginas 5 e 10.\nScan ruim."
+        assertEquals(notes, created.issue.conditionNotes)
+        assertEquals(notes, service.details(id).issue.conditionNotes)
+        assertEquals(notes, jdbc.queryForObject("SELECT condition_notes FROM magazine_issues WHERE id = ?", String::class.java, id))
+        assertEquals(
+            notes,
+            service
+                .library(null, null, null, 0, 24)
+                .items
+                .single()
+                .conditionNotes,
+        )
+        tx.inTx { comments.create("magazines", id, CreateMediaCommentRequest("Gostei da leitura.")) }
+        service.createRead(id, MagazineReadRequest(MagazineReadStatus.WANT_TO_READ))
+        assertEquals(notes, service.details(id).issue.conditionNotes)
+        val before = service.details(id)
+        val edited = service.updateIssue(id, request.copy(conditionNotes = "  Cópia melhor encontrada.  "), null)
+        assertEquals("Cópia melhor encontrada.", edited.issue.conditionNotes)
+        assertEquals(before.reads, edited.reads)
+        assertEquals(before.comments, edited.comments)
+        assertEquals(null, service.updateIssue(id, request.copy(conditionNotes = " \n "), null).issue.conditionNotes)
+        service.updateIssue(id, request, null)
+        assertEquals(null, service.updateIssue(id, request.copy(conditionNotes = null), null).issue.conditionNotes)
+        assertEquals(null, service.details(id).issue.conditionNotes)
+        assertEquals(before.comments, service.details(id).comments)
+    }
+
+    @Test
     fun `failed remote upload commits number and read and retry changes only its cover`() {
         val cover = MockMultipartFile("cover", byteArrayOf(1))
         every { covers.save(cover, any()) } throws VisualLibraryUploadException(IllegalStateException("offline"))

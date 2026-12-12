@@ -38,6 +38,7 @@
 .mag-fields select,
 .mag-field input,
 .mag-field select,
+.mag-field textarea,
 .mag-filters input,
 .mag-filters select {
   width: 100%;
@@ -51,6 +52,7 @@
 .mag-fields select:focus,
 .mag-field input:focus,
 .mag-field select:focus,
+.mag-field textarea:focus,
 .mag-filters input:focus,
 .mag-filters select:focus {
   outline: 3px solid color-mix(in srgb, var(--base-color-focus) 66%, white);
@@ -313,4 +315,19 @@ summary {
   .mag-filters.publication-filters {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.mag-field textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.mag-condition {
+  min-width: 0;
+}
+.mag-condition h3 {
+  font-size: 16px;
+}
+.mag-condition p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

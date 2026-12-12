@@ -32,6 +32,7 @@ Parte `issue` com Content-Type `application/json`:
   "number": "100",
   "coverDate": "2026-10",
   "totalPages": 80,
+  "conditionNotes": "Faltam as páginas 5, 10 e 12.\nDigitalização com baixa qualidade.",
   "read": { "status": "WANT_TO_READ" }
 }
 ```
@@ -97,3 +98,9 @@ Uploads remotos incluem sugestões de tags derivadas dos metadados existentes e 
 A revisão de número/publicação/acervo reutiliza os endpoints e contratos existentes, sem migração. Nome e mês/ano do número, jornadas, datas civis, comentários e regras de exclusão são preservados. A capa abre o visualizador compartilhado e atualizações recebidas pelo formulário são aplicadas ao estado do detalhe. Retry de upload parcial continua usando somente POST /{id}/cover.
 
 A manutenção é contextual e exclusiva do owner. Edição de nome/ISSN usa um formulário compartilhado por publicação e número e continua afetando toda a publicação. O arquivo preserva a ordenação PUBLICATION_DATE, embora o seletor com uma única opção tenha sido removido. Cartões no recorte de publicação mostram a identificação do número; fora dele, preservam o nome da publicação. Paginação, agrupamento anual, Não lida e redirecionamentos legados mantêm a lógica existente. A troca de número na navegação remonta a página para carregar seu próprio estado.
+
+## Estado da edição
+
+A migration `V86__add_magazine_issue_condition_notes.sql` adiciona `condition_notes` (TEXT nullable) ao número. `conditionNotes` é texto livre opcional nos contratos de criação, atualização e resposta do número. Remove espaços externos; branco, null ou omissão no PUT limpa o campo, seguindo a substituição de metadados existente.
+
+O cadastro e a edição oferecem “Estado da edição”; o detalhe exibe o texto publicamente em “Sobre o número”, preservando quebras de linha e sem interpretar HTML. Somente o owner pode alterar. Campo vazio fica oculto. A observação pertence ao número e permanece entre releituras, independente de comentários e progresso. Não há busca ou filtro novo.
