@@ -25,19 +25,6 @@
           /></label>
           <MagazineMonthField v-model="coverDate" :required="!number.trim()" />
         </div>
-        <div class="mag-field">
-          <label for="magazine-condition-notes">Estado da edição</label>
-          <textarea
-            id="magazine-condition-notes"
-            v-model="conditionNotes"
-            aria-describedby="magazine-condition-notes-help"
-            rows="4"
-            placeholder="Ex.: faltam as páginas 5, 10 e 12; digitalização com baixa qualidade."
-          />
-          <span id="magazine-condition-notes-help" class="mag-muted"
-            >Informações sobre o exemplar, visíveis para todos.</span
-          >
-        </div>
         <MagazineReadFields
           v-if="!issue"
           v-model="read"
@@ -45,8 +32,22 @@
         />
       </fieldset>
       <details :open="Boolean(issue) || savedId != null">
-        <summary>Capa e total de páginas</summary>
+        <summary>Detalhes do número</summary>
         <div class="mag-form">
+          <div class="mag-field">
+            <label for="magazine-condition-notes">Estado da edição</label>
+            <textarea
+              id="magazine-condition-notes"
+              v-model="conditionNotes"
+              :disabled="savedId != null"
+              aria-describedby="magazine-condition-notes-help"
+              rows="4"
+              placeholder="Ex.: faltam as páginas 5, 10 e 12; digitalização com baixa qualidade."
+            />
+            <span id="magazine-condition-notes-help" class="mag-muted"
+              >Informações sobre o exemplar, visíveis para todos.</span
+            >
+          </div>
           <label class="mag-field"
             ><span>Total de páginas</span
             ><input v-model.number="totalPages" :disabled="savedId != null" type="number" min="1" step="1"

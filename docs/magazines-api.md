@@ -97,6 +97,8 @@ Uploads remotos incluem sugestões de tags derivadas dos metadados existentes e 
 
 A revisão de número/publicação/acervo reutiliza os endpoints e contratos existentes, sem migração. Nome e mês/ano do número, jornadas, datas civis, comentários e regras de exclusão são preservados. A capa abre o visualizador compartilhado e atualizações recebidas pelo formulário são aplicadas ao estado do detalhe. Retry de upload parcial continua usando somente POST /{id}/cover.
 
+A abertura do número e da publicação integra navegação, título expressivo, capa integral dominante e fundo suave derivado da própria capa. Comentários ficam na base da abertura do número; a ação Ler/Atualizar leitura/Reler fica junto da identificação e abre o editor no histórico. O acervo da publicação aparece antes de sua ficha/manutenção. Grades mantêm capas integrais em áreas 2:3; os detalhes opcionais do cadastro reúnem estado da edição, capa e total de páginas. Abrir/fechar cadastro na publicação preserva filtros, rascunho e retorno do foco. Direção e critérios: [revisão editorial](features/magazines-editorial-review.md).
+
 A manutenção é contextual e exclusiva do owner. Edição de nome/ISSN usa um formulário compartilhado por publicação e número e continua afetando toda a publicação. O arquivo preserva a ordenação PUBLICATION_DATE, embora o seletor com uma única opção tenha sido removido. Cartões no recorte de publicação mostram a identificação do número; fora dele, preservam o nome da publicação. Paginação, agrupamento anual, Não lida e redirecionamentos legados mantêm a lógica existente. A troca de número na navegação remonta a página para carregar seu próprio estado.
 
 ## Estado da edição

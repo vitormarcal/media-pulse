@@ -13,13 +13,35 @@
         :back-link="`/magazines/publications/${data.issue.publication.id}`"
         back-label="Voltar para a publicação"
         zoom
-      />
-      <section v-if="data.reads.length || isOwner" class="mag-reads" aria-labelledby="magazine-reads-title">
-        <div class="mag-section-heading">
-          <h2 id="magazine-reads-title">Leituras</h2>
-          <button v-if="isOwner" class="mag-button primary" @click="openRead(openJourney)">
+      >
+        <div v-if="isOwner" class="mag-actions mag-header-actions">
+          <button
+            class="mag-button primary"
+            :aria-expanded="readEditorOpen && editingRead?.id === openJourney?.id"
+            :aria-controls="`magazine-read-editor-${openJourney?.id ?? 'new'}`"
+            @click="openRead(openJourney)"
+          >
             {{ openJourney ? 'Atualizar leitura' : data.reads.length ? 'Reler' : 'Ler' }}
           </button>
+          <a v-if="data.reads.length" class="mag-button ghost" href="#magazine-reads-title">Ver leituras</a>
+        </div>
+        <template v-if="isOwner || data.comments.length" #personal>
+          <MediaCommentsPanel
+            :key="data.issue.id"
+            compact
+            editorial
+            media-type="magazines"
+            :entity-id="data.issue.id"
+            title="Comentários"
+            description=""
+            :comments="data.comments"
+            empty-label="Nenhum comentário."
+          />
+        </template>
+      </MagazineHeader>
+      <section v-if="data.reads.length || isOwner" class="mag-reads" aria-labelledby="magazine-reads-title">
+        <div class="mag-section-heading">
+          <h2 id="magazine-reads-title" tabindex="-1">Leituras</h2>
         </div>
         <div v-if="isOwner && readEditorOpened && !editingRead" v-show="readEditorOpen" id="magazine-read-editor-new">
           <MagazineReadEditor
@@ -27,7 +49,7 @@
             :issue="data.issue"
             :reread="data.reads.length > 0"
             @saved="savedRead"
-            @cancel="readEditorOpen = false"
+            @cancel="closeRead"
           />
         </div>
         <p v-if="feedback && feedbackTarget === 'read'" class="mag-feedback" role="status">{{ feedback }}</p>
@@ -65,7 +87,7 @@
             </div>
           </div>
           <div
-            v-if="readEditorOpened && editingRead?.id === read.id"
+            v-if="isOwner && readEditorOpened && editingRead?.id === read.id"
             v-show="readEditorOpen"
             :id="`magazine-read-editor-${read.id}`"
           >
@@ -74,7 +96,7 @@
               :issue="data.issue"
               :existing="editingRead"
               @saved="savedRead"
-              @cancel="readEditorOpen = false"
+              @cancel="closeRead"
             />
           </div>
           <div v-if="deleteTarget?.kind === 'read' && deleteTarget.id === read.id" class="mag-delete" role="alert">
@@ -88,18 +110,6 @@
         </article>
         <p v-if="!data.reads.length && isOwner" class="mag-muted">Nenhuma leitura.</p>
       </section>
-      <MediaCommentsPanel
-        v-if="isOwner || data.comments.length"
-        :key="data.issue.id"
-        compact
-        editorial
-        media-type="magazines"
-        :entity-id="data.issue.id"
-        title="Comentários"
-        description=""
-        :comments="data.comments"
-        empty-label="Nenhum comentário."
-      />
       <section class="mag-panel mag-about">
         <h2>Sobre o número</h2>
         <p v-if="feedback && feedbackTarget === 'about'" class="mag-feedback" role="status">{{ feedback }}</p>
@@ -172,6 +182,7 @@ const { data: publications, refresh: refreshPublications } = await useAsyncData(
 const openJourney = computed(() =>
   data.value?.reads.find((read) => ['WANT_TO_READ', 'CURRENTLY_READING'].includes(read.status)),
 )
+const readOpener = shallowRef<HTMLElement | null>(null)
 const readEditorOpen = ref(false)
 const readEditorOpened = ref(false)
 const editingRead = ref<MagazineRead>()
@@ -187,7 +198,13 @@ const deleteTarget = ref<{ kind: 'issue' } | { kind: 'read'; id: number } | null
 const actionError = ref('')
 const feedback = ref('')
 const feedbackTarget = ref<'read' | 'about'>('read')
+async function closeRead() {
+  readEditorOpen.value = false
+  await nextTick()
+  if (readOpener.value?.isConnected) readOpener.value.focus()
+}
 async function openRead(read?: MagazineRead) {
+  readOpener.value = document.activeElement instanceof HTMLElement ? document.activeElement : null
   if (!readEditorOpened.value || editingRead.value?.id !== read?.id) {
     editingRead.value = read
     editorKey.value++
@@ -209,6 +226,7 @@ async function savedRead(result: MagazineDetails) {
   readEditorOpened.value = false
   feedbackTarget.value = 'read'
   feedback.value = result.issue.latestRead?.status === 'READ' ? 'Leitura concluída.' : 'Leitura salva.'
+  await closeRead()
 }
 async function savedIssue(result: MagazineDetails) {
   data.value = result

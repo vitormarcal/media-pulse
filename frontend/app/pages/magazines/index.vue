@@ -15,13 +15,13 @@
       </MagazineEditorial>
       <template v-else>
         <MagazineHeader title="Revistas" back-link="/" back-label="Voltar para o início">
+          <template #navigation><MagazineCollectionNav /></template>
           <div v-if="isOwner" class="mag-actions mag-header-actions">
             <button data-mag-add class="mag-button primary" :aria-expanded="addMode" @click="toggleAdd">
               {{ addMode ? 'Fechar cadastro' : 'Adicionar número' }}
             </button>
           </div>
         </MagazineHeader>
-        <MagazineCollectionNav />
       </template>
       <div v-if="isOwner" v-show="addMode" ref="issueForm">
         <MagazineIssueForm v-if="openedOnce" :publications="data.publications" @saved="created" @cancel="toggleAdd" />
@@ -72,7 +72,7 @@ const issueForm = ref<HTMLElement>()
 watch(addMode, async (open) => {
   if (open) {
     await nextTick()
-    issueForm.value?.querySelector('input')?.focus({ preventScroll: true })
+    issueForm.value?.querySelector<HTMLElement>('select, input')?.focus({ preventScroll: true })
     issueForm.value?.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start',

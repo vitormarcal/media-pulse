@@ -1,6 +1,6 @@
 # Revisão de revistas: número, publicação e acervo
 
-Status: proposta aceita pela solicitação de continuidade; implementado e validado localmente.
+Status: proposta aceita pela solicitação de continuidade; implementado e validado localmente. A composição visual evolui na [revisão editorial de revistas](magazines-editorial-review.md); as regras de dados e jornadas continuam válidas.
 
 ## Problema
 

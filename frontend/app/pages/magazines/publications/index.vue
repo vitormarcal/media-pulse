@@ -6,11 +6,11 @@
     </div>
     <template v-else-if="data">
       <MagazineHeader title="Publicações" back-link="/magazines" back-label="Voltar para revistas"
-        ><div v-if="isOwner" class="mag-actions mag-header-actions">
+        ><template #navigation><MagazineCollectionNav /></template>
+        <div v-if="isOwner" class="mag-actions mag-header-actions">
           <NuxtLink class="mag-button primary" to="/magazines?add=1">Adicionar número</NuxtLink>
         </div></MagazineHeader
       >
-      <MagazineCollectionNav />
       <MagazineGrid :items="cards" empty-message="Nenhuma publicação cadastrada." />
     </template>
   </main>

@@ -6,7 +6,15 @@
       <slot name="actions" />
     </div>
     <div class="editorial-layout">
-      <h1>{{ overview?.inProgress.length ? 'Revistas em leitura' : 'Últimas leituras' }}</h1>
+      <h1>
+        {{
+          overview?.inProgress.length
+            ? 'Revistas em leitura'
+            : overview?.recent.length
+              ? 'Últimas leituras'
+              : 'Revistas'
+        }}
+      </h1>
       <NuxtLink v-if="lead" :to="lead.href" class="lead" :class="{ 'without-cover': !leadImage }">
         <img v-if="leadImage" class="lead-cover" :src="leadImage" :alt="lead.title" @error="failedLead = leadImage" />
         <div class="lead-copy">
@@ -108,7 +116,8 @@ async function search() {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.08;
+  opacity: 0.06;
+  filter: blur(24px);
   z-index: -1;
   pointer-events: none;
 }
@@ -142,6 +151,8 @@ h1 {
 .lead-cover {
   width: 100%;
   height: auto;
+  max-height: 560px;
+  object-fit: contain;
   border-radius: 16px;
 }
 .lead-copy {

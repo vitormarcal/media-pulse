@@ -15,13 +15,13 @@
         :cover-url="data.latestIssue?.coverUrl"
         :cover-href="data.latestIssue ? `/magazines/${data.latestIssue.id}` : undefined"
         :cover-caption="data.latestIssue ? `Último número publicado · ${magazineNumber(data.latestIssue)}` : undefined"
-        ><div v-if="isOwner" class="mag-actions mag-header-actions">
-          <NuxtLink class="mag-button primary" :to="`${route.path}${addMode ? '' : '?add=1'}`">{{
-            addMode ? 'Fechar cadastro' : 'Adicionar número'
-          }}</NuxtLink>
+        ><template #navigation><MagazineCollectionNav /></template>
+        <div v-if="isOwner" class="mag-actions mag-header-actions">
+          <button ref="addButton" class="mag-button primary" :aria-expanded="addMode" @click="toggleAdd">
+            {{ addMode ? 'Fechar cadastro' : 'Adicionar número' }}
+          </button>
         </div></MagazineHeader
       >
-      <MagazineCollectionNav />
       <div v-if="isOwner" v-show="addMode" ref="issueForm">
         <MagazineIssueForm
           v-if="openedOnce"
@@ -31,6 +31,7 @@
           @cancel="closeForm"
         />
       </div>
+      <MagazineArchive :publication-id="data.publication.id" />
       <section v-if="data.publication.issn || isOwner" class="mag-panel mag-about">
         <h2>Sobre a publicação</h2>
         <p v-if="data.publication.issn">ISSN {{ data.publication.issn }}</p>
@@ -50,7 +51,6 @@
         />
         <p v-if="feedback" role="status">{{ feedback }}</p>
       </section>
-      <MagazineArchive :publication-id="data.publication.id" />
     </template>
   </main>
 </template>
@@ -83,14 +83,22 @@ const notFound = computed(() => error.value?.statusCode === 404)
 const addMode = computed(() => isOwner.value && route.query.add === '1')
 const openedOnce = ref(addMode.value)
 const issueForm = ref<HTMLElement>()
+const addButton = ref<HTMLButtonElement>()
+async function toggleAdd() {
+  await navigateTo({ path: route.path, query: { ...route.query, add: addMode.value ? undefined : '1' } })
+}
 watch(addMode, async (open) => {
   if (open) {
     openedOnce.value = true
     await nextTick()
+    issueForm.value?.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true })
     issueForm.value?.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start',
     })
+  } else {
+    await nextTick()
+    addButton.value?.focus()
   }
 })
 async function closeForm() {

@@ -55,16 +55,19 @@ h2 {
   min-width: 0;
 }
 .mag-card-cover {
-  height: 240px;
+  aspect-ratio: 2 / 3;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--base-color-surface-strong);
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: center;
 }
 .mag-card-cover :deep(img) {
   max-width: 100%;
   max-height: 100%;
-  height: auto;
-  width: auto;
+  height: 100%;
+  width: 100%;
   object-fit: contain;
   border-radius: 4px;
 }
@@ -115,9 +118,7 @@ p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 16px;
   }
-  .mag-card-cover {
-    height: 180px;
-  }
+
   .single {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -125,7 +126,13 @@ p {
     grid-template-columns: minmax(0, 1fr);
   }
   .single .mag-card-cover {
-    height: 240px;
+    width: min(240px, 100%);
+    justify-self: center;
+  }
+}
+@media (max-width: 339px) {
+  .mag-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

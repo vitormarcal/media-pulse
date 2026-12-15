@@ -1,9 +1,13 @@
 <template>
-  <header class="mag-header">
-    <NuxtLink class="mag-back" :to="backLink">← {{ backLabel }}</NuxtLink>
-    <div class="mag-header-panel" :class="{ 'has-cover': image }">
+  <header class="mag-header" :class="{ 'has-cover': image, compact: !coverUrl }">
+    <img v-if="image" class="mag-backdrop" :src="image" alt="" aria-hidden="true" />
+    <div class="mag-topbar">
+      <NuxtLink class="mag-back" :to="backLink">← {{ backLabel }}</NuxtLink>
+      <slot name="navigation" />
+    </div>
+    <div class="mag-header-panel">
       <div class="mag-header-copy">
-        <h1>
+        <h1 :class="{ 'long-title': title.length > 35 }">
           <NuxtLink v-if="titleHref" :to="titleHref">{{ title }}</NuxtLink
           ><template v-else>{{ title }}</template>
         </h1>
@@ -22,6 +26,7 @@
         <figcaption v-if="coverCaption">{{ coverCaption }}</figcaption>
       </figure>
     </div>
+    <div v-if="$slots.personal" class="mag-personal"><slot name="personal" /></div>
     <MediaImageGallery
       v-if="zoom && coverUrl && !failed"
       ref="gallery"
@@ -57,8 +62,32 @@ watch(
 </script>
 <style scoped>
 .mag-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
-  gap: 20px;
+  gap: 28px;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--base-color-border);
+  border-radius: 40px;
+  background: var(--base-color-surface-strong);
+}
+.mag-backdrop {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  filter: blur(24px);
+  opacity: 0.06;
+  z-index: -1;
+  pointer-events: none;
+}
+.mag-topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
 }
 .mag-back {
   width: fit-content;
@@ -66,30 +95,42 @@ watch(
   color: var(--base-color-text-secondary);
 }
 .mag-header-panel {
-  padding: clamp(20px, 4vw, 32px);
-  background: var(--base-color-surface-strong);
-  border: 1px solid var(--base-color-border);
-  border-radius: 28px;
   display: grid;
-  gap: 24px;
+  gap: 32px;
+  align-items: start;
 }
-.has-cover {
-  grid-template-columns: minmax(0, 1fr) 240px;
-  align-items: center;
+.has-cover .mag-header-panel {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 }
 h1 {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  font-size: clamp(2.4rem, 5.5vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
+}
+h1.long-title {
+  font-size: clamp(2rem, 4.5vw, 3.6rem);
+}
+.compact h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+h1 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 .mag-header-copy {
   min-width: 0;
 }
 .mag-header-copy > p {
-  margin: 16px 0 0;
+  margin: 20px 0 0;
   color: var(--base-color-text-secondary);
+  font-size: 1.1rem;
   line-height: 1.6;
 }
 .mag-header-cover {
@@ -104,16 +145,16 @@ h1 {
   background: transparent;
   padding: 0;
   border: 0;
-  cursor: pointer;
+  cursor: zoom-in;
 }
 .mag-header-cover img {
   display: block;
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 360px;
+  max-height: 560px;
   object-fit: contain;
-  border-radius: 4px;
+  border-radius: 12px;
 }
 .mag-header-cover figcaption {
   color: var(--base-color-text-secondary);
@@ -124,21 +165,37 @@ h1 {
 .mag-header-cover .mag-button {
   border: 1px solid var(--base-color-border);
   background: transparent;
-  border-radius: 12px;
-  padding: 8px 12px;
+  border-radius: 16px;
+  min-height: 44px;
+  padding: 10px 16px;
   color: inherit;
+  cursor: pointer;
+}
+.mag-personal {
+  border-top: 1px solid var(--base-color-border);
+  padding-top: 24px;
+  min-width: 0;
+}
+.mag-personal :deep(.comments-panel.editorial) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 :focus-visible {
-  outline: 2px solid #435ee5;
+  outline: 2px solid var(--base-color-focus);
   outline-offset: 3px;
 }
-@media (max-width: 620px) {
-  .has-cover {
+@media (max-width: 700px) {
+  .has-cover .mag-header-panel {
     grid-template-columns: minmax(0, 1fr);
   }
+  .mag-header {
+    border-radius: 28px;
+    gap: 24px;
+  }
   .mag-header-cover img {
-    max-height: 320px;
-    max-width: min(240px, 100%);
+    max-height: 380px;
   }
 }
 </style>

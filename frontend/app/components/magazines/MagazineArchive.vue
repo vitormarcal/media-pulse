@@ -2,7 +2,8 @@
   <section class="mag-section">
     <form
       class="mag-panel mag-filters"
-      :class="{ 'publication-filters': publicationId }"
+      :class="{ 'publication-filters': publicationId, 'search-hidden': hideSearch }"
+      :aria-busy="pending || loadingMore"
       @submit.prevent="applyFilters"
     >
       <label v-if="!hideSearch"
@@ -133,7 +134,7 @@ async function applyFilters() {
         ? `/magazines/publications/${props.publicationId || draftPublication.value}`
         : '/magazines',
     query: {
-      q: draftQuery.value || undefined,
+      q: draftQuery.value.trim() || undefined,
 
       status: draftStatus.value || undefined,
       view: props.publicationId || draftPublication.value ? undefined : 'archive',
@@ -155,6 +156,7 @@ async function loadMore() {
     extra.value.push(...result.items.filter((item) => !known.has(item.id)))
     nextPage.value = result.nextPage
   } catch (cause) {
+    if (filterKey !== JSON.stringify(filters.value)) return
     moreError.value = magazineError(cause)
   } finally {
     loadingMore.value = false
