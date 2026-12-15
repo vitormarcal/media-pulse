@@ -121,6 +121,39 @@ class TimelineIntegrationTest {
     }
 
     @Test
+    fun `same day magazine completion precedes start across cursor pages`() {
+        jdbc.update("INSERT INTO magazine_publications(id,name,normalized_name) VALUES (1,'Magazine','magazine')")
+        jdbc.update("INSERT INTO magazine_issues(id,publication_id,number,identity_key) VALUES (1,1,'1','1')")
+        jdbc.update(
+            "INSERT INTO magazine_reads(issue_id,status,started_at,finished_at,progress_pct) VALUES (1,'READ','2026-12-14','2026-12-14',100)",
+        )
+
+        val first = service.page(TimelineDomain.MAGAZINES, TimelineKind.ACTIVITY, "2026-12", null, 1)
+        val finish = first.items.single()
+        assertEquals("Terminou de ler", finish.action)
+        assertEquals(LocalDate.of(2026, 12, 14), finish.date)
+        assertEquals(TimelinePrecision.DAY, finish.precision)
+        assertNull(finish.occurredAt)
+        assertNotNull(first.nextCursor)
+
+        val second = service.page(TimelineDomain.MAGAZINES, TimelineKind.ACTIVITY, "2026-12", first.nextCursor, 1)
+        val start = second.items.single()
+        assertEquals("Começou a ler", start.action)
+        assertEquals(finish.date, start.date)
+        assertNull(start.occurredAt)
+        assertNull(second.nextCursor)
+        assertEquals(2, service.page(TimelineDomain.MAGAZINES, TimelineKind.ACTIVITY, null, null, 100).items.size)
+        assertEquals(
+            2L,
+            service
+                .periods(TimelineDomain.MAGAZINES, TimelineKind.ACTIVITY)
+                .months
+                .single()
+                .count,
+        )
+    }
+
+    @Test
     fun `cursor handles equal timestamps older pages and concurrent newer insertion`() {
         jdbc.update("INSERT INTO movies(id,original_title,fingerprint) VALUES (1,'Movie','movie')")
         for (index in 1..5) {

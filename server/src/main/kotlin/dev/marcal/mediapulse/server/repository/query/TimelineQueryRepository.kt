@@ -149,7 +149,7 @@ class TimelineQueryRepository(
                 WHERE r.started_at IS NOT NULL
                 UNION ALL
                 SELECT 'magazine-finish:' || r.id AS id, 'MAGAZINES'::text AS domain, 'ACTIVITY'::text AS kind,
-                       r.finished_at::timestamp AT TIME ZONE :zone AS occurred_at, 'DAY'::text AS precision, 'Terminou de ler' AS action,
+                       (r.finished_at::timestamp AT TIME ZONE :zone) + interval '1 microsecond' AS occurred_at, 'DAY'::text AS precision, 'Terminou de ler' AS action,
                        p.name AS title, concat_ws(' · ', i.number, i.cover_date) AS subtitle, '/magazines/' || i.id AS href, i.cover_url AS image_url,
                        '[]'::jsonb AS related_items
                 FROM magazine_reads r JOIN magazine_issues i ON i.id = r.issue_id JOIN magazine_publications p ON p.id = i.publication_id
